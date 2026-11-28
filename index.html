@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOEFORMS — Mon carnet de formules mathématiques</title>
+  <meta name="description" content="NOEFORMS : notez, sauvegardez, modifiez et organisez vos formules mathématiques avec leur description.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231B2A6B'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23FFD84D' font-family='Georgia' font-style='italic'>π</text></svg>">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#top" aria-label="NOEFORMS, accueil">
+    <span class="logo-mark" aria-hidden="true">∑</span>
+    <span class="logo-text">NOE<b>FORMS</b></span>
+  </a>
+  <nav class="topnav" aria-label="Navigation principale">
+    <a href="#carnet">Mon carnet</a>
+    <a href="#apropos">À propos</a>
+    <button class="btn btn-ink" id="btnNewTop" type="button">+ Nouvelle formule</button>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <svg class="hero-curve" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+      <path id="sinePath" d="M0 130 C 100 -10, 200 -10, 300 130 S 500 270, 600 130 S 800 -10, 900 130 S 1100 270, 1200 130"/>
+    </svg>
+    <div class="symbols" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <p class="hero-kicker">Le carnet de formules de Noella</p>
+      <h1>Chaque formule mérite<br>sa propre page.</h1>
+      <p class="hero-lead">Écrivez-la en LaTeX, expliquez-la avec vos mots, retrouvez-la en deux clics. NOEFORMS garde tout dans votre navigateur.</p>
+
+      <div class="board" aria-live="off">
+        <div class="board-formula" id="boardFormula"></div>
+        <div class="board-name" id="boardName"></div>
+      </div>
+
+      <div class="hero-cta">
+        <button class="btn btn-hl" id="btnNewHero" type="button">Ajouter une formule</button>
+        <a class="btn btn-line" href="#carnet">Voir mon carnet</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" aria-label="Chiffres du carnet">
+    <div><strong id="statTotal">0</strong><span>formules</span></div>
+    <div><strong id="statCats">0</strong><span>catégories</span></div>
+    <div><strong id="statFav">0</strong><span>favorites</span></div>
+  </section>
+
+  <!-- CARNET -->
+  <section class="notebook" id="carnet">
+    <div class="section-head">
+      <h2>Mon carnet</h2>
+      <div class="tools">
+        <label class="search">
+          <span class="sr">Rechercher</span>
+          <input type="search" id="search" placeholder="Rechercher un titre, une description…" autocomplete="off">
+        </label>
+        <button class="btn btn-line small" id="btnExport" type="button">Exporter</button>
+        <label class="btn btn-line small file-btn">Importer
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </label>
+      </div>
+    </div>
+
+    <div class="chips" id="chips" role="tablist" aria-label="Filtrer par catégorie"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="empty-sym" aria-hidden="true">∅</div>
+      <p id="emptyText">Aucune formule ici pour l’instant.</p>
+      <button class="btn btn-ink" id="btnNewEmpty" type="button">Ajouter une formule</button>
+    </div>
+  </section>
+
+  <!-- À PROPOS -->
+  <section class="about" id="apropos">
+    <h2>Comment ça marche</h2>
+    <div class="about-grid">
+      <article>
+        <h3>Écrire</h3>
+        <p>Tapez la formule en LaTeX, par exemple <code>\frac{a}{b}</code>. L’aperçu s’affiche en direct pendant que vous écrivez.</p>
+      </article>
+      <article>
+        <h3>Expliquer</h3>
+        <p>Chaque formule a sa description : quand l’utiliser, ce que signifie chaque lettre, un exemple.</p>
+      </article>
+      <article>
+        <h3>Retrouver</h3>
+        <p>Cherchez par mot, filtrez par catégorie, marquez vos favorites. Tout reste enregistré sur votre appareil.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span><b>NOEFORMS</b> · Projet de Master Génie Logiciel</span>
+  <span>Données stockées localement dans votre navigateur</span>
+</footer>
+
+<!-- MODALE AJOUT / MODIFICATION -->
+<dialog id="formDialog" aria-labelledby="dlgTitle">
+  <form id="formulaForm" method="dialog" novalidate>
+    <header class="dlg-head">
+      <h3 id="dlgTitle">Nouvelle formule</h3>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer">✕</button>
+    </header>
+
+    <div class="dlg-body">
+      <div class="field">
+        <label for="fTitle">Nom de la formule</label>
+        <input id="fTitle" required maxlength="80" placeholder="Ex. Théorème de Pythagore">
+        <small class="err" id="errTitle" hidden>Donnez un nom à votre formule.</small>
+      </div>
+
+      <div class="field">
+        <label for="fCat">Catégorie</label>
+        <input id="fCat" list="catList" maxlength="30" placeholder="Ex. Géométrie">
+        <datalist id="catList"></datalist>
+      </div>
+
+      <div class="field">
+        <label for="fLatex">Formule (LaTeX)</label>
+        <textarea id="fLatex" rows="2" required spellcheck="false" placeholder="a^2 + b^2 = c^2"></textarea>
+        <div class="helpers" id="helpers" aria-label="Insérer un symbole"></div>
+        <small class="err" id="errLatex" hidden>Écrivez la formule.</small>
+      </div>
+
+      <div class="preview">
+        <span class="preview-label">Aperçu</span>
+        <div id="preview" class="preview-box"></div>
+      </div>
+
+      <div class="field">
+        <label for="fDesc">Description</label>
+        <textarea id="fDesc" rows="4" maxlength="600" placeholder="Quand l’utiliser, signification des lettres, exemple…"></textarea>
+      </div>
+    </div>
+
+    <footer class="dlg-foot">
+      <button type="button" class="btn btn-line" data-close>Annuler</button>
+      <button type="submit" class="btn btn-ink" id="btnSave">Enregistrer la formule</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- MODALE SUPPRESSION -->
+<dialog id="delDialog" class="small-dlg" aria-labelledby="delTitle">
+  <div class="dlg-body">
+    <h3 id="delTitle">Supprimer cette formule ?</h3>
+    <p id="delText"></p>
+  </div>
+  <footer class="dlg-foot">
+    <button type="button" class="btn btn-line" data-close-del>Garder</button>
+    <button type="button" class="btn btn-danger" id="btnConfirmDel">Supprimer</button>
+  </footer>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
